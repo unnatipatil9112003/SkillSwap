@@ -47,3 +47,77 @@ def login(credentials: schemas.UserLogin, db: Session = Depends(get_db)):
 @app.get("/me", response_model=schemas.UserOut)
 def me(current_user: models.User = Depends(get_current_user)):
     return current_user
+
+@app.get("/skills", response_model=list[schemas.SkillOut])
+def list_skills(db: Session = Depends(get_db)):
+    return db.query(models.Skill).order_by(models.Skill.name).all()
+
+
+@app.post("/my-skills", response_model=schemas.UserSkillOut)
+def add_my_skill(
+    data: schemas.UserSkillCreate,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    name = data.skill_name.strip().title()
+
+    skill = db.query(models.Skill).filter(models.Skill.name == name).first()
+    if not skill:
+        skill = models.Skill(name=name)
+        db.add(skill)
+        db.commit()
+        db.refresh(skill)
+
+    existing = (
+        db.query(models.UserSkill)
+        .filter(
+            models.UserSkill.user_id == current_user.id,
+            models.UserSkill.skill_id == skill.id,
+            models.UserSkill.type == data.type,
+        )
+        .first()
+    )
+    if existing:
+        raise HTTPException(status_code=400, detail="You already added this skill")
+
+    user_skill = models.UserSkill(
+        user_id=current_user.id, skill_id=skill.id, type=data.type
+    )
+    db.add(user_skill)
+    db.commit()
+    db.refresh(user_skill)
+    return user_skill
+
+
+@app.get("/my-skills", response_model=list[schemas.UserSkillOut])
+def my_skills(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    return (
+        db.query(models.UserSkill)
+        .filter(models.UserSkill.user_id == current_user.id)
+        .all()
+    )
+
+
+@app.delete("/my-skills/{user_skill_id}")
+def delete_my_skill(
+    user_skill_id: int,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    user_skill = (
+        db.query(models.UserSkill)
+        .filter(
+            models.UserSkill.id == user_skill_id,
+            models.UserSkill.user_id == current_user.id,
+        )
+        .first()
+    )
+    if not user_skill:
+        raise HTTPException(status_code=404, detail="Skill not found")
+
+    db.delete(user_skill)
+    db.commit()
+    return {"message": "Skill removed"}
