@@ -45,3 +45,10 @@ class UserSkillOut(BaseModel):
     skill: SkillOut
 
     model_config = {"from_attributes": True}
+
+
+class MatchOut(BaseModel):
+    user: UserOut
+    they_can_teach_you: list[str]
+    you_can_teach_them: list[str]
+    perfect_match: bool

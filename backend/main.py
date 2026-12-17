@@ -121,3 +121,45 @@ def delete_my_skill(
     db.delete(user_skill)
     db.commit()
     return {"message": "Skill removed"}
+
+
+@app.get("/matches", response_model=list[schemas.MatchOut])
+def get_matches(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    my_rows = (
+        db.query(models.UserSkill)
+        .filter(models.UserSkill.user_id == current_user.id)
+        .all()
+    )
+    i_teach = {r.skill.name for r in my_rows if r.type == "teach"}
+    i_learn = {r.skill.name for r in my_rows if r.type == "learn"}
+
+    others = db.query(models.User).filter(models.User.id != current_user.id).all()
+
+    matches = []
+    for other in others:
+        rows = (
+            db.query(models.UserSkill)
+            .filter(models.UserSkill.user_id == other.id)
+            .all()
+        )
+        they_teach = {r.skill.name for r in rows if r.type == "teach"}
+        they_learn = {r.skill.name for r in rows if r.type == "learn"}
+
+        can_teach_me = sorted(they_teach & i_learn)
+        i_can_teach = sorted(they_learn & i_teach)
+
+        if can_teach_me or i_can_teach:
+            matches.append(
+                {
+                    "user": schemas.UserOut.model_validate(other),
+                    "they_can_teach_you": can_teach_me,
+                    "you_can_teach_them": i_can_teach,
+                    "perfect_match": bool(can_teach_me and i_can_teach),
+                }
+            )
+
+    matches.sort(key=lambda m: m["perfect_match"], reverse=True)
+    return matches
