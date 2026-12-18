@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, ForeignKey, UniqueConstraint
+from sqlalchemy import Column, Integer, String, ForeignKey, UniqueConstraint, DateTime
 from sqlalchemy.orm import relationship
 from database import Base
 
@@ -30,5 +30,20 @@ class UserSkill(Base):
     skill = relationship("Skill")
 
     __table_args__ = (
-        UniqueConstraint("user_id", "skill_id", "type", name="uq_user_skill_type"),
+        UniqueConstraint("user_id", "skill_id", "type",
+                         name="uq_user_skill_type"),
     )
+
+
+class Booking(Base):
+    __tablename__ = "bookings"
+
+    id = Column(Integer, primary_key=True, index=True)
+    requester_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    receiver_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    skill_name = Column(String(100), nullable=False)
+    scheduled_at = Column(DateTime, nullable=False)
+    status = Column(String(20), nullable=False, default="pending")
+
+    requester = relationship("User", foreign_keys=[requester_id])
+    receiver = relationship("User", foreign_keys=[receiver_id])

@@ -163,3 +163,74 @@ def get_matches(
 
     matches.sort(key=lambda m: m["perfect_match"], reverse=True)
     return matches
+
+from sqlalchemy import or_
+
+
+@app.post("/bookings", response_model=schemas.BookingOut)
+def create_booking(
+    data: schemas.BookingCreate,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    if data.receiver_id == current_user.id:
+        raise HTTPException(status_code=400, detail="You cannot book yourself")
+
+    receiver = db.query(models.User).filter(models.User.id == data.receiver_id).first()
+    if not receiver:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    booking = models.Booking(
+        requester_id=current_user.id,
+        receiver_id=receiver.id,
+        skill_name=data.skill_name.strip().title(),
+        scheduled_at=data.scheduled_at,
+        status="pending",
+    )
+    db.add(booking)
+    db.commit()
+    db.refresh(booking)
+    return booking
+
+
+@app.get("/bookings", response_model=list[schemas.BookingOut])
+def my_bookings(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    return (
+        db.query(models.Booking)
+        .filter(
+            or_(
+                models.Booking.requester_id == current_user.id,
+                models.Booking.receiver_id == current_user.id,
+            )
+        )
+        .order_by(models.Booking.scheduled_at)
+        .all()
+    )
+
+
+@app.patch("/bookings/{booking_id}", response_model=schemas.BookingOut)
+def respond_to_booking(
+    booking_id: int,
+    data: schemas.BookingStatusUpdate,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    booking = db.query(models.Booking).filter(models.Booking.id == booking_id).first()
+    if not booking:
+        raise HTTPException(status_code=404, detail="Booking not found")
+
+    if booking.receiver_id != current_user.id:
+        raise HTTPException(
+            status_code=403, detail="Only the person who got the request can answer it"
+        )
+
+    if booking.status != "pending":
+        raise HTTPException(status_code=400, detail="Already answered")
+
+    booking.status = data.status
+    db.commit()
+    db.refresh(booking)
+    return booking
