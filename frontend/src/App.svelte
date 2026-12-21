@@ -1,6 +1,8 @@
 <script>
   import { api } from "./api.js";
   import Skills from "./components/Skills.svelte";
+  import Matches from "./components/Matches.svelte";
+  import Bookings from "./components/Bookings.svelte";
 
   let token = $state(localStorage.getItem("token") || "");
   let user = $state(null);
@@ -9,6 +11,7 @@
   let email = $state("");
   let password = $state("");
   let error = $state("");
+  let bookingVersion = $state(0);
 
   async function loadUser() {
     try {
@@ -53,6 +56,10 @@
       <button onclick={logout}>Logout</button>
     </div>
     <Skills {token} />
+    <Matches {token} onbooked={() => bookingVersion++} />
+    {#key bookingVersion}
+      <Bookings {token} {user} />
+    {/key}
   {:else}
     <form class="card" onsubmit={submit}>
       <h2>{mode === "login" ? "Login" : "Create account"}</h2>
