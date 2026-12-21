@@ -1,5 +1,6 @@
 <script>
   import { api } from "./api.js";
+  import Skills from "./components/Skills.svelte";
 
   let token = $state(localStorage.getItem("token") || "");
   let user = $state(null);
@@ -51,6 +52,7 @@
       <p>{user.email}</p>
       <button onclick={logout}>Logout</button>
     </div>
+    <Skills {token} />
   {:else}
     <form class="card" onsubmit={submit}>
       <h2>{mode === "login" ? "Login" : "Create account"}</h2>
@@ -82,7 +84,7 @@
 
 <style>
   main {
-    max-width: 380px;
+    max-width: 560px;
     margin: 40px auto;
     padding: 0 16px;
   }
