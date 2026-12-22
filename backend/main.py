@@ -1,6 +1,7 @@
 from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy.orm import Session
 from fastapi.middleware.cors import CORSMiddleware
+import os
 
 from database import engine, Base, get_db
 import models
@@ -12,9 +13,14 @@ Base.metadata.create_all(bind=engine)
 
 app = FastAPI()
 
+origins = ["http://localhost:5173", "http://127.0.0.1:5173"]
+frontend_url = os.getenv("FRONTEND_URL")
+if frontend_url:
+    origins.append(frontend_url.rstrip("/"))
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -243,3 +249,7 @@ def respond_to_booking(
     db.commit()
     db.refresh(booking)
     return booking
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
