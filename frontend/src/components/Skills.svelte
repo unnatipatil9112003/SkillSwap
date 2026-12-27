@@ -47,117 +47,119 @@
   loadSkills();
 </script>
 
-<section class="card">
-  <h2>My Skills</h2>
+<div class="stack">
+  <div>
+    <h2>My Skills</h2>
+    <p class="muted">Add what you can teach and what you want to learn.</p>
+  </div>
 
-  <form onsubmit={addSkill}>
+  <form class="card add-form" onsubmit={addSkill}>
     <input
+      class="input"
       type="text"
       placeholder="Skill name, e.g. Excel"
       bind:value={skillName}
       required
     />
-    <select bind:value={type}>
+    <select class="input type-select" bind:value={type}>
       <option value="teach">I can teach</option>
       <option value="learn">I want to learn</option>
     </select>
-    <button type="submit">Add</button>
+    <button class="btn" type="submit">Add skill</button>
   </form>
 
   {#if error}
-    <p class="error">{error}</p>
+    <div class="alert alert-error">{error}</div>
   {/if}
 
   <div class="columns">
-    <div>
-      <h3>I can teach</h3>
-      {#each teachSkills as s (s.id)}
-        <div class="chip">
-          {s.skill.name}
-          <button class="x" onclick={() => removeSkill(s.id)}>×</button>
-        </div>
-      {:else}
-        <p class="empty">Nothing added yet</p>
-      {/each}
-    </div>
+    <section class="card">
+      <div class="card-head">
+        <h3>I can teach</h3>
+        <span class="badge badge-primary">{teachSkills.length}</span>
+      </div>
+      <ul class="list">
+        {#each teachSkills as s (s.id)}
+          <li>
+            <span>{s.skill.name}</span>
+            <button class="btn btn-ghost-danger btn-sm" onclick={() => removeSkill(s.id)}>
+              Remove
+            </button>
+          </li>
+        {:else}
+          <li class="empty">No skills added yet</li>
+        {/each}
+      </ul>
+    </section>
 
-    <div>
-      <h3>I want to learn</h3>
-      {#each learnSkills as s (s.id)}
-        <div class="chip">
-          {s.skill.name}
-          <button class="x" onclick={() => removeSkill(s.id)}>×</button>
-        </div>
-      {:else}
-        <p class="empty">Nothing added yet</p>
-      {/each}
-    </div>
+    <section class="card">
+      <div class="card-head">
+        <h3>I want to learn</h3>
+        <span class="badge badge-primary">{learnSkills.length}</span>
+      </div>
+      <ul class="list">
+        {#each learnSkills as s (s.id)}
+          <li>
+            <span>{s.skill.name}</span>
+            <button class="btn btn-ghost-danger btn-sm" onclick={() => removeSkill(s.id)}>
+              Remove
+            </button>
+          </li>
+        {:else}
+          <li class="empty">No skills added yet</li>
+        {/each}
+      </ul>
+    </section>
   </div>
-</section>
+</div>
 
 <style>
-  .card {
-    background: white;
-    padding: 24px;
-    border-radius: 12px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
-    margin-top: 16px;
-  }
-  form {
+  .add-form {
     display: flex;
-    gap: 8px;
+    gap: 10px;
     flex-wrap: wrap;
+    padding: 16px;
   }
-  input,
-  select {
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    font-size: 15px;
-  }
-  input {
+  .add-form .input:first-child {
     flex: 1;
-    min-width: 140px;
+    min-width: 180px;
   }
-  button {
-    padding: 10px 16px;
-    border: none;
-    border-radius: 8px;
-    background: #4f46e5;
-    color: white;
-    cursor: pointer;
+  .type-select {
+    width: auto;
   }
   .columns {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 16px;
-    margin-top: 16px;
   }
-  h3 {
-    font-size: 15px;
-    margin: 0 0 8px;
-  }
-  .chip {
+  .card-head {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: #eef2ff;
-    padding: 6px 10px;
-    border-radius: 20px;
-    margin-bottom: 6px;
+    margin-bottom: 8px;
   }
-  .x {
-    background: none;
-    color: #dc2626;
-    padding: 0 4px;
-    font-size: 18px;
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-top: 1px solid var(--border);
+  }
+  .list li:first-child {
+    border-top: none;
   }
   .empty {
-    color: #888;
+    color: var(--muted);
     font-size: 14px;
-    margin: 0;
   }
-  .error {
-    color: #dc2626;
+  @media (max-width: 640px) {
+    .columns {
+      grid-template-columns: 1fr;
+    }
   }
 </style>

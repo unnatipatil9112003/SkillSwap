@@ -11,6 +11,7 @@
   let email = $state("");
   let password = $state("");
   let error = $state("");
+  let tab = $state("skills");
   let bookingVersion = $state(0);
 
   async function loadUser() {
@@ -31,6 +32,7 @@
       const data = await api("/login", { method: "POST", body: { email, password } });
       token = data.access_token;
       localStorage.setItem("token", token);
+      tab = "skills";
       await loadUser();
     } catch (e) {
       error = e.message;
@@ -43,93 +45,242 @@
     localStorage.removeItem("token");
   }
 
+  function goToSessions() {
+    bookingVersion++;
+    tab = "sessions";
+  }
+
   if (token) loadUser();
 </script>
 
-<main>
-  <h1>SkillSwap</h1>
-
-  {#if user}
-    <div class="card">
-      <h2>Hello, {user.name}! 👋</h2>
-      <p>{user.email}</p>
-      <button onclick={logout}>Logout</button>
+{#if user}
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">SkillSwap</div>
+      <nav>
+        <button class:active={tab === "skills"} onclick={() => (tab = "skills")}>
+          My Skills
+        </button>
+        <button class:active={tab === "matches"} onclick={() => (tab = "matches")}>
+          Matches
+        </button>
+        <button class:active={tab === "sessions"} onclick={() => (tab = "sessions")}>
+          Sessions
+        </button>
+      </nav>
+      <div class="user">
+        <span>{user.name}</span>
+        <button class="btn btn-secondary btn-sm" onclick={logout}>Logout</button>
+      </div>
     </div>
-    <Skills {token} />
-    <Matches {token} onbooked={() => bookingVersion++} />
-    {#key bookingVersion}
-      <Bookings {token} {user} />
-    {/key}
-  {:else}
-    <form class="card" onsubmit={submit}>
-      <h2>{mode === "login" ? "Login" : "Create account"}</h2>
+  </header>
 
-      {#if mode === "signup"}
-        <input type="text" placeholder="Your name" bind:value={name} required />
-      {/if}
-      <input type="email" placeholder="Email" bind:value={email} required />
-      <input type="password" placeholder="Password" bind:value={password} required />
-
-      {#if error}
-        <p class="error">{error}</p>
-      {/if}
-
-      <button type="submit">{mode === "login" ? "Login" : "Sign up"}</button>
-
-      <p class="switch">
-        {#if mode === "login"}
-          New here?
-          <a href="#signup" onclick={() => (mode = "signup")}>Create account</a>
-        {:else}
-          Already have an account?
-          <a href="#login" onclick={() => (mode = "login")}>Login</a>
-        {/if}
+  <main class="container">
+    {#if tab === "skills"}
+      <Skills {token} />
+    {:else if tab === "matches"}
+      <Matches {token} onbooked={goToSessions} />
+    {:else}
+      {#key bookingVersion}
+        <Bookings {token} {user} />
+      {/key}
+    {/if}
+  </main>
+{:else if token}
+  <main class="container">
+    <p class="muted">Loading...</p>
+  </main>
+{:else}
+  <div class="auth">
+    <section class="auth-brand">
+      <div class="brand">SkillSwap</div>
+      <h1>Learn a skill. Teach a skill.</h1>
+      <p>
+        A peer-to-peer skill exchange for students. Share what you know and learn
+        something new in return.
       </p>
-    </form>
-  {/if}
-</main>
+      <ul>
+        <li>List the skills you can teach and want to learn</li>
+        <li>Get matched with students whose skills fit yours</li>
+        <li>Book sessions at a time that works for both of you</li>
+      </ul>
+    </section>
+
+    <section class="auth-form">
+      <form class="card auth-card" onsubmit={submit}>
+        <div>
+          <h2>{mode === "login" ? "Sign in to your account" : "Create your account"}</h2>
+          <p class="muted">
+            {mode === "login" ? "Welcome back." : "It only takes a minute."}
+          </p>
+        </div>
+
+        {#if mode === "signup"}
+          <label class="field">
+            Full name
+            <input class="input" type="text" bind:value={name} required />
+          </label>
+        {/if}
+
+        <label class="field">
+          Email
+          <input class="input" type="email" bind:value={email} required />
+        </label>
+
+        <label class="field">
+          Password
+          <input class="input" type="password" bind:value={password} required />
+        </label>
+
+        {#if error}
+          <div class="alert alert-error">{error}</div>
+        {/if}
+
+        <button class="btn btn-block" type="submit">
+          {mode === "login" ? "Sign in" : "Create account"}
+        </button>
+
+        <p class="muted switch">
+          {#if mode === "login"}
+            New to SkillSwap?
+            <button type="button" class="link" onclick={() => (mode = "signup")}>
+              Create an account
+            </button>
+          {:else}
+            Already have an account?
+            <button type="button" class="link" onclick={() => (mode = "login")}>
+              Sign in
+            </button>
+          {/if}
+        </p>
+      </form>
+    </section>
+  </div>
+{/if}
 
 <style>
-  main {
-    max-width: 560px;
-    margin: 40px auto;
-    padding: 0 16px;
+  .topbar {
+    background: var(--navy);
+    color: #fff;
   }
-  h1 {
-    text-align: center;
-    color: #4f46e5;
-  }
-  .card {
-    background: white;
-    padding: 24px;
-    border-radius: 12px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+  .topbar-inner {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 0 20px;
+    height: 60px;
     display: flex;
-    flex-direction: column;
-    gap: 12px;
+    align-items: center;
+    gap: 24px;
   }
-  input {
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    font-size: 15px;
+  .brand {
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: -0.01em;
   }
-  button {
-    padding: 10px;
+  nav {
+    display: flex;
+    gap: 4px;
+    flex: 1;
+  }
+  nav button {
+    background: none;
     border: none;
+    color: #cbd5e1;
+    font: inherit;
+    font-weight: 500;
+    padding: 8px 14px;
     border-radius: 8px;
-    background: #4f46e5;
-    color: white;
-    font-size: 15px;
     cursor: pointer;
   }
-  .error {
-    color: #dc2626;
+  nav button:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.08);
+  }
+  nav button.active {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.14);
+  }
+  .user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    color: #cbd5e1;
+  }
+
+  .auth {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .auth-brand {
+    background: var(--navy);
+    color: #fff;
+    padding: 64px 56px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 20px;
+  }
+  .auth-brand h1 {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .auth-brand p {
+    color: #cbd5e1;
+    max-width: 420px;
+  }
+  .auth-brand ul {
     margin: 0;
+    padding-left: 18px;
+    color: #cbd5e1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .auth-form {
+    display: grid;
+    place-items: center;
+    padding: 32px 20px;
+  }
+  .auth-card {
+    width: 100%;
+    max-width: 400px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 28px;
   }
   .switch {
-    margin: 0;
-    font-size: 14px;
     text-align: center;
+  }
+
+  @media (max-width: 800px) {
+    .auth {
+      grid-template-columns: 1fr;
+    }
+    .auth-brand {
+      padding: 32px 24px;
+    }
+  }
+  @media (max-width: 640px) {
+    .topbar-inner {
+      height: auto;
+      flex-wrap: wrap;
+      padding: 10px 20px;
+      gap: 8px;
+    }
+    nav {
+      order: 3;
+      flex-basis: 100%;
+    }
+    .user {
+      margin-left: auto;
+    }
+    .user span {
+      display: none;
+    }
   }
 </style>

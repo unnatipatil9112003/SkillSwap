@@ -34,7 +34,7 @@
         body: { receiver_id: id, skill_name: skill, scheduled_at: when[id] },
         token,
       });
-      message = `Request sent to ${match.user.name}!`;
+      message = `Request sent to ${match.user.name}`;
       when[id] = "";
       onbooked?.();
     } catch (e) {
@@ -45,123 +45,114 @@
   loadMatches();
 </script>
 
-<section class="card">
-  <div class="top">
-    <h2>Your Matches</h2>
-    <button class="small" onclick={loadMatches}>Refresh</button>
+<div class="stack">
+  <div class="head">
+    <div>
+      <h2>Your Matches</h2>
+      <p class="muted">Students whose skills fit yours.</p>
+    </div>
+    <button class="btn btn-secondary btn-sm" onclick={loadMatches}>Refresh</button>
   </div>
 
   {#if error}
-    <p class="error">{error}</p>
+    <div class="alert alert-error">{error}</div>
   {/if}
   {#if message}
-    <p class="success">{message}</p>
+    <div class="alert alert-success">{message}</div>
   {/if}
 
   {#each matches as m (m.user.id)}
-    <div class="match">
-      <h3>
-        {m.user.name}
+    <article class="card match">
+      <div class="who">
+        <div class="avatar">{m.user.name.charAt(0).toUpperCase()}</div>
+        <h3>{m.user.name}</h3>
         {#if m.perfect_match}
-          <span class="badge">Perfect match ⭐</span>
+          <span class="badge badge-primary">Mutual match</span>
         {/if}
-      </h3>
+      </div>
 
-      {#if m.they_can_teach_you.length}
-        <p>They can teach you: <b>{m.they_can_teach_you.join(", ")}</b></p>
-      {/if}
-      {#if m.you_can_teach_them.length}
-        <p>You can teach them: <b>{m.you_can_teach_them.join(", ")}</b></p>
-      {/if}
+      <div class="details">
+        {#if m.they_can_teach_you.length}
+          <p>
+            <span class="label">Can teach you</span>
+            <b>{m.they_can_teach_you.join(", ")}</b>
+          </p>
+        {/if}
+        {#if m.you_can_teach_them.length}
+          <p>
+            <span class="label">You can teach</span>
+            <b>{m.you_can_teach_them.join(", ")}</b>
+          </p>
+        {/if}
+      </div>
 
       {#if m.they_can_teach_you.length}
         <div class="book">
-          <select bind:value={selectedSkill[m.user.id]}>
+          <select class="input" bind:value={selectedSkill[m.user.id]}>
             {#each m.they_can_teach_you as skill}
               <option value={skill}>{skill}</option>
             {/each}
           </select>
-          <input type="datetime-local" bind:value={when[m.user.id]} />
-          <button onclick={() => book(m)}>Request session</button>
+          <input class="input" type="datetime-local" bind:value={when[m.user.id]} />
+          <button class="btn" onclick={() => book(m)}>Request session</button>
         </div>
       {:else}
-        <p class="hint">They want to learn from you. They can send you a request.</p>
+        <p class="muted">They want to learn from you. They can send you a request.</p>
       {/if}
-    </div>
+    </article>
   {:else}
-    <p class="empty">No matches yet. Add more skills to find partners.</p>
+    <div class="card empty-state">
+      No matches yet. Add more skills to find learning partners.
+    </div>
   {/each}
-</section>
+</div>
 
 <style>
-  .card {
-    background: white;
-    padding: 24px;
-    border-radius: 12px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
-    margin-top: 16px;
-  }
-  .top {
+  .head {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-  }
-  h2 {
-    margin: 0;
-  }
-  h3 {
-    margin: 0 0 6px;
-  }
-  p {
-    margin: 4px 0;
+    align-items: flex-start;
   }
   .match {
-    border: 1px solid #e5e7eb;
-    border-radius: 10px;
-    padding: 14px;
-    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
   }
-  .badge {
-    background: #fef3c7;
-    color: #92400e;
-    font-size: 12px;
-    padding: 2px 8px;
-    border-radius: 12px;
-    margin-left: 6px;
+  .who {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .who .badge {
+    margin-left: auto;
+  }
+  .avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+    display: grid;
+    place-items: center;
+    font-weight: 600;
+  }
+  .details p {
+    margin-top: 6px;
+  }
+  .label {
+    display: inline-block;
+    min-width: 110px;
+    color: var(--muted);
+    font-size: 13px;
   }
   .book {
     display: flex;
-    gap: 8px;
+    gap: 10px;
     flex-wrap: wrap;
-    margin-top: 10px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
   }
-  select,
-  input {
-    padding: 8px;
-    border: 1px solid #ccc;
-    border-radius: 8px;
-  }
-  button {
-    padding: 8px 14px;
-    border: none;
-    border-radius: 8px;
-    background: #4f46e5;
-    color: white;
-    cursor: pointer;
-  }
-  .small {
-    padding: 6px 12px;
-    font-size: 13px;
-  }
-  .error {
-    color: #dc2626;
-  }
-  .success {
-    color: #16a34a;
-  }
-  .hint,
-  .empty {
-    color: #888;
-    font-size: 14px;
+  .book .input {
+    width: auto;
   }
 </style>
