@@ -7,3 +7,67 @@ Tech: FastAPI, PostgreSQL, Svelte
 
 The free server sleeps when idle, so the first load can take about a minute.
 Frontend deployment: coming soon.
+
+## Project Structure
+```
+skillswap/
+├── backend/
+│   ├── main.py          # API endpoints
+│   ├── models.py        # Database tables
+│   ├── schemas.py       # Data validation## Project Structure
+```
+skillswap/
+├── backend/
+│   ├── main.py          # API endpoints
+│   ├── models.py        # Database tables
+│   ├── schemas.py       # Data validation
+│   ├── security.py      # Password hashing and JWT
+│   ├── auth.py          # Login check for protected routes
+│   └── database.py      # Database connection
+├── frontend/
+│   └── src/
+│       ├── App.svelte           # Layout, navigation and login
+│       ├── api.js               # Helper to call the backend
+│       └── components/          # Skills, Matches, Bookings
+└── render.yaml          # Deployment settings
+```
+
+## API Endpoints
+| Method | Endpoint | What it does |
+|---|---|---|
+| POST | `/signup` | Create an account |
+| POST | `/login` | Log in and get a token |
+| GET | `/me` | Get the logged-in user |
+| GET | `/skills` | List all skills |
+| POST | `/my-skills` | Add a skill to teach or learn |
+| GET | `/my-skills` | List my skills |
+| DELETE | `/my-skills/{id}` | Remove one of my skills |
+| GET | `/matches` | Find students with matching skills |
+| POST | `/bookings` | Request a session |
+| GET | `/bookings` | List my sessions |
+| PATCH | `/bookings/{id}` | Accept or reject a request |
+│   ├── security.py      # Password hashing and JWT
+│   ├── auth.py          # Login check for protected routes
+│   └── database.py      # Database connection
+├── frontend/
+│   └── src/
+│       ├── App.svelte           # Layout, navigation and login
+│       ├── api.js               # Helper to call the backend
+│       └── components/          # Skills, Matches, Bookings
+└── render.yaml          # Deployment settings
+```
+
+## API Endpoints
+| Method | Endpoint | What it does |
+|---|---|---|
+| POST | `/signup` | Create an account |
+| POST | `/login` | Log in and get a token |
+| GET | `/me` | Get the logged-in user |
+| GET | `/skills` | List all skills |
+| POST | `/my-skills` | Add a skill to teach or learn |
+| GET | `/my-skills` | List my skills |
+| DELETE | `/my-skills/{id}` | Remove one of my skills |
+| GET | `/matches` | Find students with matching skills |
+| POST | `/bookings` | Request a session |
+| GET | `/bookings` | List my sessions |
+| PATCH | `/bookings/{id}` | Accept or reject a request |
