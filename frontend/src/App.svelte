@@ -256,6 +256,21 @@
   .switch {
     text-align: center;
   }
+    .auth-brand {
+    position: relative;
+    overflow: hidden;
+  }
+  .auth-brand::after {
+    content: "";
+    position: absolute;
+    right: -90px;
+    bottom: -90px;
+    width: 340px;
+    height: 340px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    pointer-events: none;
+  }
 
   @media (max-width: 800px) {
     .auth {
