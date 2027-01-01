@@ -2,11 +2,12 @@
 Students teach a skill and learn a skill from each other.
 Tech: FastAPI, PostgreSQL, Svelte
 
-## Live demo
-- API docs: https://skillswap-api-p9gm.onrender.com/docs
+## Live Demo
+- **App:** https://skill-swap-ten-opal.vercel.app
+- **API docs:** https://skillswap-api-p9gm.onrender.com/docs
 
-The free server sleeps when idle, so the first load can take about a minute.
-Frontend deployment: coming soon.
+The backend runs on a free server that sleeps when idle, so the first load can take about a minute.
+Create your own account on the signup screen to try it.
 
 ## Project Structure
 ```
@@ -71,3 +72,12 @@ skillswap/
 | POST | `/bookings` | Request a session |
 | GET | `/bookings` | List my sessions |
 | PATCH | `/bookings/{id}` | Accept or reject a request |
+
+
+
+## Future Improvements
+- Block booking dates in the past
+- Let users cancel a session they requested
+- Check that a person really teaches the skill being requested
+- Add profile editing and a "forgot password" flow
+- Add automated tests for the API
