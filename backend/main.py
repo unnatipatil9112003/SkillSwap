@@ -253,3 +253,29 @@ def respond_to_booking(
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+@app.patch("/bookings/{booking_id}/cancel", response_model=schemas.BookingOut)
+def cancel_booking(
+    booking_id: int,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    booking = db.query(models.Booking).filter(models.Booking.id == booking_id).first()
+    if not booking:
+        raise HTTPException(status_code=404, detail="Booking not found")
+
+    if booking.requester_id != current_user.id:
+        raise HTTPException(
+            status_code=403,
+            detail="Only the person who requested the session can cancel it",
+        )
+
+    if booking.status not in ("pending", "accepted"):
+        raise HTTPException(
+            status_code=400, detail="This session can no longer be cancelled"
+        )
+
+    booking.status = "cancelled"
+    db.commit()
+    db.refresh(booking)
+    return booking

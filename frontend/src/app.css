@@ -206,3 +206,8 @@ h3,
 .brand {
   font-family: "Poppins", "Inter", system-ui, sans-serif;
 }
+
+.badge-cancelled {
+  background: #f1f5f9;
+  color: var(--muted);
+}

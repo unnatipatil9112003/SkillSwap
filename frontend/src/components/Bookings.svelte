@@ -24,6 +24,17 @@
     }
   }
 
+  async function cancel(id) {
+    if (!confirm("Cancel this session?")) return;
+    error = "";
+    try {
+      await api(`/bookings/${id}/cancel`, { method: "PATCH", token });
+      await loadBookings();
+    } catch (e) {
+      error = e.message;
+    }
+  }
+
   function formatTime(iso) {
     return new Date(iso).toLocaleString("en-IN", {
       dateStyle: "medium",
@@ -65,6 +76,11 @@
           </button>
           <button class="btn btn-secondary btn-sm" onclick={() => respond(b.id, "rejected")}>
             Reject
+          </button>
+        {/if}
+        {#if b.requester.id === user.id && (b.status === "pending" || b.status === "accepted")}
+          <button class="btn btn-ghost-danger btn-sm" onclick={() => cancel(b.id)}>
+            Cancel
           </button>
         {/if}
       </div>
